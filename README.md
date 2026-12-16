@@ -69,7 +69,8 @@ usage: autograder-run [TARGET ...] [-h] [--version]
 Run Gradescope autograder.zip at a folder against solution/ folder and stub submissions.
 
 positional arguments:
-  TARGET      Configuration YAML file(s) or directory with autograder.zip
+  TARGET      Configuration YAML file(s) or directories with config.yaml
+              inside (default: ./config.yaml)
 
 options:
   -h, --help  show this help message and exit
@@ -82,6 +83,8 @@ options:
 autograder-run week_05_arrays
 # OR
 autograder-run week_05_arrays/config.yaml
+# OR (zero arguments defaults to ./config.yaml)
+autograder-run
 # OR directory containing subfolders with config.yaml
 autograder-run path/to/assignments/
 ```
@@ -101,7 +104,7 @@ For development instructions, building from source, and running Python source fi
 ## Authors
 
 - **Alan Guedes** – [@alanlivio](https://github.com/alanlivio): maintainer
-- **Giorgio Werberich Scur** – [@giorgioscur](https://github.com/giorgioscur): intial contributions
+- **Giorgio Werberich Scur** – [@giorgioscur](https://github.com/giorgioscur): initial contributions
 
 ## License
 

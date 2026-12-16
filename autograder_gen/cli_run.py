@@ -81,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
         "targets",
         nargs="*",
         metavar="TARGET",
-        help="Configuration YAML file(s) or directory with autograder.zip (default: ./config.yaml)",
+        help="Configuration YAML file(s) or directories with config.yaml inside (default: ./config.yaml)",
     )
     if argv is None:
         argv = sys.argv[1:]

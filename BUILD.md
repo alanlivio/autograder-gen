@@ -29,7 +29,7 @@ make deps
 Run `autograder_gen/cli_gen.py` directly using Python:
 
 ```bash
-python autograder_gen/cli_gen.py tests/examples/py_simple/config.yaml
+python autograder_gen/cli_gen.py tests/examples/python/config.yaml
 ```
 
 Options:
@@ -37,7 +37,7 @@ Options:
 - Generate assessment description (`description.docx`):
 
 ```bash
-python autograder_gen/cli_gen.py tests/examples/py_simple/config.yaml --description
+python autograder_gen/cli_gen.py tests/examples/python/config.yaml --description
 ```
 
 ### CLI Runner
@@ -47,7 +47,7 @@ Run `autograder_gen/cli_run.py` directly using Python:
 - Run autograder against the `solution/` folder (if present) and generated stub submissions:
 
 ```bash
-python autograder_gen/cli_run.py tests/examples/py_simple/config.yaml
+python autograder_gen/cli_run.py tests/examples/python/config.yaml
 ```
 
 ### Batch Processing
@@ -102,13 +102,7 @@ make format
 
 ## Building Distribution Packages
 
-Build wheel and source distributions:
-
-```bash
-make build
-```
-
-Or build wheel only and verify with twine:
+Build wheel and verify with twine:
 
 ```bash
 make wheel
