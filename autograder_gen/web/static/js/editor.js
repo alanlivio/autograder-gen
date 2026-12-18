@@ -1,10 +1,12 @@
 let editor = null;
+let editorReady = false;
 let currentMode = 'text';
 
 function initEditor(initialData) {
     if (editor) {
         editor.destroy();
     }
+    editorReady = false;
     const container = document.getElementById('json-editor-container');
     const schemaEl = document.getElementById('schema-data');
     const configSchema = schemaEl ? JSON.parse(schemaEl.textContent) : {};
@@ -29,6 +31,7 @@ function initEditor(initialData) {
     editor = new JSONEditor(container, options);
 
     editor.on('ready', () => {
+        editorReady = true;
         const val = editor.getValue();
         if (val && val.language) {
             updateRuntimeAlert(val.language);
@@ -150,7 +153,7 @@ function setMode(mode) {
             try {
                 const parsed = jsyaml.load(yamlText);
                 if (parsed && typeof parsed === 'object') {
-                    if (editor) {
+                    if (editor && editorReady) {
                         editor.setValue(parsed);
                     } else {
                         initEditor(parsed);
@@ -250,7 +253,11 @@ function handleConfigUpload(input) {
                 config = JSON.parse(raw);
             }
             if (config && typeof config === 'object') {
-                if (editor) editor.setValue(config);
+                if (editor && editorReady) {
+                    editor.setValue(config);
+                } else {
+                    initEditor(config);
+                }
                 updateRuntimeAlert(config.language);
                 document.getElementById('yaml-textarea').value = jsyaml.dump(config, {
                     schema: jsyaml.DEFAULT_SCHEMA,
@@ -301,6 +308,8 @@ async function validateConfig() {
 
     const validateBtn = document.getElementById('validate-btn');
     const exportSection = document.getElementById('export-section');
+    const exportStatusBadge = document.getElementById('export-status-badge');
+    const exportBundleBtn = document.getElementById('export-bundle-btn');
     const logPre = document.getElementById('validation-log');
 
     validateBtn.disabled = true;
@@ -318,9 +327,23 @@ async function validateConfig() {
 
         if (data.valid) {
             logPre.textContent = 'Configuration is valid!\n' + (data.warnings && data.warnings.length > 0 ? '\nWarnings:\n- ' + data.warnings.join('\n- ') : 'No warnings.\nReady to export all assessment assets.');
+            if (exportStatusBadge) {
+                exportStatusBadge.textContent = 'Ready';
+                exportStatusBadge.className = 'badge bg-success font-monospace';
+            }
+            if (exportBundleBtn) {
+                exportBundleBtn.disabled = false;
+            }
             showAlert('Configuration is valid!', 'success');
         } else {
             logPre.textContent = 'Configuration validation failed:\n- ' + (data.errors || []).join('\n- ');
+            if (exportStatusBadge) {
+                exportStatusBadge.textContent = 'Invalid';
+                exportStatusBadge.className = 'badge bg-danger font-monospace';
+            }
+            if (exportBundleBtn) {
+                exportBundleBtn.disabled = true;
+            }
             showAlert('Validation failed. Please check the log below.', 'danger');
         }
     } catch (err) {
@@ -363,37 +386,46 @@ async function downloadExport(type) {
     }
 }
 
-function loadExampleByName(exampleName) {
-    fetch(`/api/example/${exampleName}`)
+function loadExampleByName(exampleName, options = {}) {
+    return fetch(`/api/example/${exampleName}`)
         .then(res => res.json())
         .then(data => {
             if (data.success && data.config) {
-                if (editor) editor.setValue(data.config);
                 const yamlTextarea = document.getElementById('yaml-textarea');
                 if (yamlTextarea) {
                     yamlTextarea.value = data.yaml || jsyaml.dump(data.config, { schema: jsyaml.DEFAULT_SCHEMA, noRefs: true, lineWidth: -1 });
                 }
+                if (editor && editorReady) {
+                    editor.setValue(data.config);
+                } else {
+                    initEditor(data.config);
+                }
                 updateYamlStats();
                 updateRuntimeAlert(data.config.language);
                 document.getElementById('export-section').classList.add('d-none');
-                showAlert(`Example '${exampleName}' loaded successfully.`, 'success');
+                if (!options.silent) {
+                    showAlert(`Example '${exampleName}' loaded successfully.`, 'success');
+                }
+            } else if (!editor) {
+                initEditor();
             }
         })
-        .catch(err => console.error('Failed to load example:', err));
+        .catch(err => {
+            console.error('Failed to load example:', err);
+            if (!editor) {
+                initEditor();
+            }
+        });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    initEditor();
     const yamlTextarea = document.getElementById('yaml-textarea');
     yamlTextarea.addEventListener('input', () => {
         updateYamlStats();
         updateLanguageFromYaml();
     });
-    updateLanguageFromYaml();
 
     const urlParams = new URLSearchParams(window.location.search);
     const loadExample = urlParams.get('load_example');
-    if (loadExample) {
-        loadExampleByName(loadExample);
-    }
+    loadExampleByName(loadExample || 'python', { silent: !loadExample });
 });
