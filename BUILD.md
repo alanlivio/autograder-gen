@@ -22,45 +22,70 @@ source .venv/bin/activate
 make deps
 ```
 
-## Running Python Scripts
+## CLI Reference and Running from Source
 
-### CLI Generator
+### Generating Autograders (`autograder-gen`)
 
-Run `autograder_gen/cli_gen.py` directly using Python:
+```text
+usage: autograder-gen [TARGET ...] [-h] [--version] [--description]
+
+Generate Gradescope autograder script from YAML configuration.
+
+positional arguments:
+  TARGET          Configuration YAML file(s) or directories with
+                  config.yaml inside (default: ./config.yaml)
+
+options:
+  -h, --help      show this help message and exit
+  --version       show program's version number and exit
+  --description   Generate description.docx for the assessment
+```
+
+Examples:
 
 ```bash
+# Single config, directory with config.yaml, or current directory
+autograder-gen lab/config.yaml
+autograder-gen lab
+autograder-gen
+
+# Multiple configs, directories, or parent folder containing subfolders
+autograder-gen lab1/config.yaml lab2/config.yaml
+autograder-gen lab1/ lab2/
+autograder-gen path/to/assignments/
+
+# Run directly from source (with optional description.docx export)
 python autograder_gen/cli_gen.py tests/examples/python/config.yaml
-```
-
-Options:
-
-- Generate assessment description (`description.docx`):
-
-```bash
 python autograder_gen/cli_gen.py tests/examples/python/config.yaml --description
-```
-
-### CLI Runner
-
-Run `autograder_gen/cli_run.py` directly using Python:
-
-- Run autograder against the `solution/` folder (if present) and generated stub submissions:
-
-```bash
-python autograder_gen/cli_run.py tests/examples/python/config.yaml
-```
-
-### Batch Processing
-
-Generate autograders for all configurations in a directory:
-
-```bash
 python autograder_gen/cli_gen.py tests/examples
 ```
 
-Run solution and stub submissions for all configurations in a directory:
+### Running Autograders (`autograder-run`)
+
+```text
+usage: autograder-run [TARGET ...] [-h] [--version]
+
+Run Gradescope autograder.zip at a folder against solution/ folder and stub submissions.
+
+positional arguments:
+  TARGET      Configuration YAML file(s) or directories with config.yaml
+              inside (default: ./config.yaml)
+
+options:
+  -h, --help  show this help message and exit
+  --version   show program's version number and exit
+```
+
+Examples:
 
 ```bash
+autograder-run tests/examples/python
+autograder-run tests/examples/python/config.yaml
+autograder-run
+autograder-run tests/examples
+
+# Run directly from source
+python autograder_gen/cli_run.py tests/examples/python/config.yaml
 python autograder_gen/cli_run.py tests/examples
 ```
 
@@ -107,5 +132,10 @@ Build wheel and verify with twine:
 ```bash
 make wheel
 ```
+
+## Web Deployment
+
+- **Vercel:** Import this repository into Vercel; [api/index.py](api/index.py) exposes the Flask app for Vercel's Python runtime using dependencies from [pyproject.toml](pyproject.toml).
+- **WSGI (Gunicorn / Apache `mod_wsgi`):** See [autograder_gen/web/wsgi/README.md](autograder_gen/web/wsgi/README.md).
 
 Run `make help` to see all available Makefile targets.

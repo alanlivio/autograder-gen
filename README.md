@@ -3,108 +3,54 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
-`autograder_gen` is a tool for lecturers to automatically generate assessment scripts for [Grading a Programming Assignment](https://guides.gradescope.com/hc/en-us/articles/22066635961357-Grading-a-Programming-Assignment) on Gradescope. It supports filling out an interactive web form or providing a YAML configuration, which then generates a packaged ZIP file ready to be uploaded to Gradescope. The project validates your YAML configuration, renders test scripts using Jinja2 templates, and packages everything for immediate upload to Gradescope.
+`autograder_gen` helps lecturers across STEM set up automated marking for coding assignments on [Gradescope Autograder](https://guides.gradescope.com/hc/en-us/articles/22066635961357-Grading-a-Programming-Assignment) in minutes, without writing grading scripts from scratch, delivering timely and consistent feedback across large cohorts (200+ students). Try the live web interface at https://autograder-gen.vercel.app/.
 
-## Installation
+As shown below, lecturers configure assessment tests via the web form or `config.yaml`, generate `autograder.zip` alongside sample test stubs, verify marking in Gradescope's sandbox (or locally with `autograder-run`), and publish for automatic student marking and instant feedback.
 
-Install the package via pip:
+![](autograder_gen/web/static/img/workflow.svg)
 
-```bash
-pip install autograder-gen
-```
+## Key Features
 
-## CLI Usage
-
-The package provides two command-line tools:
-
-- `autograder-gen`: Generates Gradescope autograders and test stub packages from configuration files.
-- `autograder-run`: Runs the `solution/` folder and test stubs against an autograder.
-
-### Generating Autograders (`autograder-gen`)
-
-```text
-autograder-gen
-usage: autograder-gen [TARGET ...] [-h] [--version] [--description]
-
-Generate Gradescope autograder script from YAML configuration.
-
-positional arguments:
-  TARGET          Configuration YAML file(s) or directories with
-                  config.yaml inside (default: ./config.yaml)
-
-options:
-  -h, --help      show this help message and exit
-  --version       show program's version number and exit
-  --description   Generate description.docx for the assessment
-```
-
-#### Examples
-
-Single config:
-
-```bash
-autograder-gen lab/config.yaml
-# OR (directory with a config.yaml)
-autograder-gen lab
-# OR (zero arguments defaults to ./config.yaml)
-autograder-gen
-```
-
-Multiple configs or directories:
-
-```bash
-autograder-gen lab1/config.yaml lab2/config.yaml
-# OR
-autograder-gen lab1/ lab2/
-# OR directory containing subfolders with config.yaml
-autograder-gen path/to/assignments/
-```
-
-### Running Autograders (`autograder-run`)
-
-```text
-autograder-run
-usage: autograder-run [TARGET ...] [-h] [--version]
-
-Run Gradescope autograder.zip at a folder against solution/ folder and stub submissions.
-
-positional arguments:
-  TARGET      Configuration YAML file(s) or directories with config.yaml
-              inside (default: ./config.yaml)
-
-options:
-  -h, --help  show this help message and exit
-  --version   show program's version number and exit
-```
-
-#### Examples
-
-```bash
-autograder-run week_05_arrays
-# OR
-autograder-run week_05_arrays/config.yaml
-# OR (zero arguments defaults to ./config.yaml)
-autograder-run
-# OR directory containing subfolders with config.yaml
-autograder-run path/to/assignments/
-```
+- **Form and YAML Editing:** Edit assessments visually or in YAML, load built-in examples, or upload `config.yaml`.
+- **Multi-Language:** Supports **Python**, **Java**, and **MATLAB** (via GNU Octave).
+- **Test Types:** Program output, function return/output/signature, Git/GitLab/GitHub submission checks, and manual review.
+- **Verification Stubs:** Auto-generates `correct.zip` and `wrong.zip` for pre-release testing.
+- **Student Feedback:** Reports scores, expected vs. actual output, and [ACM ICPC](https://icpc.global/)-style statuses (`PASSED`, `COMPILE_ERROR`, `RUNTIME_ERROR`, `TIME_LIMIT_EXCEEDED`).
+- **Local Runner & Docs:** Verify locally with `autograder-run` and optionally export `description.docx` via `--description`.
 
 ## Web Interface
 
-Launch the interactive web interface:
+Use the hosted version at https://autograder-gen.vercel.app/ or run it locally:
 
 ```bash
+pip install autograder-gen
 autograder-gen-web
 ```
 
+## CLI
+
+Install with `pip install autograder-gen`, then generate and test packages locally:
+
+```bash
+# Generate autograder.zip and stub ZIPs (stub_correct_answer.zip, stub_wrong_answer.zip, stub_compiler_error.zip, stub_correct_answer_wrong_location.zip)
+autograder-gen lab/config.yaml
+
+# Run solution/ and stub ZIPs locally against an autograder
+autograder-run lab/config.yaml
+```
+
+Run `autograder-gen --help` or `autograder-run --help` for options (including batch directories and `--description`).
+
 ## Building from Source
 
-For development instructions, building from source, and running Python source files directly, see [BUILD.md](BUILD.md).
+For development setup, full CLI and batch usage, testing, deployment, and building distribution packages, see [BUILD.md](BUILD.md).
 
-## Authors
+## Authors and Acknowledgements
 
-- **Alan Guedes** – [@alanlivio](https://github.com/alanlivio): maintainer
-- **Giorgio Werberich Scur** – [@giorgioscur](https://github.com/giorgioscur): initial contributions
+- **Alan Guedes** - [@alanlivio](https://github.com/alanlivio): lead & maintainer (Department of Computer Science, University of Reading)
+- **Giorgio Werberich Scur** - [@giorgioscur](https://github.com/giorgioscur): initial contributions
+
+Originally funded by the University of Reading Teaching and Learning Enhancement Innovation Fund (TELIF) and used in routine teaching for programming coursework and practicals.
 
 ## License
 
