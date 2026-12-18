@@ -457,3 +457,9 @@ def test_upload_config_error_branches(client):
     )
     assert resp_invalid_cfg.status_code == 400
     assert "validation_errors" in resp_invalid_cfg.get_json()
+
+
+def test_vercel_entrypoint():
+    from api.index import app as vercel_app
+
+    assert vercel_app is app
