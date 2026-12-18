@@ -16,6 +16,10 @@ def test_index_route(client):
     response = client.get("/")
     assert response.status_code == 200
     assert b"What is AutograderGen?" in response.data
+    assert b"/static/img/workflow.svg" in response.data
+    svg_resp = client.get("/static/img/workflow.svg")
+    assert svg_resp.status_code == 200
+    assert b"<svg" in svg_resp.data
 
 
 def test_docs_route(client):

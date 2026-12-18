@@ -1,0 +1,23 @@
+graph LR
+    classDef actor fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a;
+    classDef tool fill:#f1f5f9,stroke:#475569,stroke-width:1.5px,color:#1e293b;
+    classDef artifact fill:#ffffff,stroke:#64748b,stroke-width:1.5px,stroke-dasharray: 3 3,color:#334155;
+    classDef platform fill:#e2e8f0,stroke:#1e293b,stroke-width:2px,color:#0f172a;
+    classDef output fill:#f8fafc,stroke:#1e293b,stroke-width:2px,color:#0f172a;
+
+    Lecturer["Lecturer"] -->|"Edit YAML or\nWeb Form"| App["AutograderGen"]
+    App -->|Generate| Zip["autograder.zip"]
+    App -->|Generate| TestStubs["stub_correct.zip\nstub_wrong.zip"]
+
+    Zip -->|Upload| Sandbox["Gradescope\nSandbox"]
+    TestStubs -->|Verify| Sandbox
+
+    Sandbox -->|Publish| Active["Gradescope\nActive"]
+    Student["Student"] -->|"Submit\nSolution"| Active
+    Active -->|Evaluate| Results["Marks &\nResults"]
+
+    class Lecturer,Student actor;
+    class App tool;
+    class Zip,TestStubs artifact;
+    class Sandbox,Active platform;
+    class Results output;
